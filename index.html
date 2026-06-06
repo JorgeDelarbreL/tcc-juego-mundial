@@ -3,80 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>TCC · Juego Mundial 2026</title>
+  <title>TCC · Mundial 2026</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <!-- ══ INICIO ═══════════════════════════════════════════ -->
+  <!-- ══ INICIO ══════════════════════════════════════ -->
   <div id="screen-start" class="screen active">
     <div class="card-logo">
       <img src="logo-tcc.png" alt="Tulum Country Club" class="img-tcc"
-           onerror="this.style.display='none'; document.getElementById('tcc-fb-start').style.display='block';" />
-      <div id="tcc-fb-start" class="fallback-tcc">TULUM<br>COUNTRY CLUB</div>
+           onerror="this.style.display='none';document.getElementById('tcc-fb').style.display='block';" />
+      <div id="tcc-fb" class="fallback-tcc">TULUM COUNTRY CLUB</div>
     </div>
-
     <h1 class="pixel-title">⚽ MUNDIAL<br>2026 ⚽</h1>
-    <p class="pixel-sub">SELECCIÓN MEXICANA</p>
-
+    <p class="pixel-sub">🇲🇽 MÉXICO vs SUDÁFRICA 🇿🇦</p>
     <div class="mascot-preview">
-      <img src="jaguar.png" alt="Jaguar TCC" class="mascot-img"
-           onerror="this.style.display='none';" />
+      <img src="jaguar.png" alt="Jaguar" class="mascot-img" onerror="this.style.display='none';" />
     </div>
-
     <div class="btn-group">
       <button class="btn btn-green" onclick="showScreen('screen-game')">▶ JUGAR</button>
       <button class="btn btn-gray"  onclick="showScreen('screen-instructions')">❔ CÓMO JUGAR</button>
     </div>
   </div>
 
-  <!-- ══ INSTRUCCIONES ════════════════════════════════════ -->
+  <!-- ══ INSTRUCCIONES ════════════════════════════════ -->
   <div id="screen-instructions" class="screen">
     <h2 class="pixel-title-sm">CÓMO JUGAR</h2>
-
     <div class="instructions-card">
       <div class="instr-row">
-        <span class="instr-icon high">⚽⬆</span>
+        <span class="instr-icon">👆</span>
         <div>
-          <p class="instr-action">BALÓN ALTO → ⬆ REMATAR</p>
-          <p class="instr-desc">Salta y remata de cabeza</p>
+          <p class="instr-action">ARRASTRA IZQ / DER</p>
+          <p class="instr-desc">Toca y desliza para mover al jaguar</p>
         </div>
       </div>
       <div class="instr-row">
-        <span class="instr-icon low">⚽⬇</span>
+        <span class="instr-icon">⚽</span>
         <div>
-          <p class="instr-action">BALÓN BAJO → ⬇ CHILENA</p>
-          <p class="instr-desc">Volea o chilena al ras del suelo</p>
+          <p class="instr-action">ATAQUE: ESQUIVA Y ANOTA</p>
+          <p class="instr-desc">Evita a los defensas sudafricanos y llega a la portería</p>
+        </div>
+      </div>
+      <div class="instr-row">
+        <span class="instr-icon">🧤</span>
+        <div>
+          <p class="instr-action">DEFENSA: ATAJA EL DISPARO</p>
+          <p class="instr-desc">Mueve el portero al lado donde va el tiro cuando aparezca la flecha</p>
         </div>
       </div>
       <div class="instr-row">
         <span class="instr-icon">❤️×3</span>
         <div>
-          <p class="instr-action">3 VIDAS</p>
-          <p class="instr-desc">Si el balón pasa sin rematar pierdes una vida</p>
-        </div>
-      </div>
-      <div class="instr-row">
-        <span class="instr-icon">⏱60s</span>
-        <div>
-          <p class="instr-action">60 SEGUNDOS</p>
-          <p class="instr-desc">¡Mete los máximos goles posibles!</p>
+          <p class="instr-action">3 VIDAS · 60 SEGUNDOS</p>
+          <p class="instr-desc">Si te meten 3 goles, se acaba el partido</p>
         </div>
       </div>
     </div>
-
     <div class="btn-group">
       <button class="btn btn-green" onclick="showScreen('screen-game')">▶ EMPEZAR</button>
       <button class="btn btn-gray"  onclick="showScreen('screen-start')">← REGRESAR</button>
     </div>
   </div>
 
-  <!-- ══ JUEGO ════════════════════════════════════════════ -->
+  <!-- ══ JUEGO ════════════════════════════════════════ -->
   <div id="screen-game" class="screen">
     <div class="hud">
-      <div class="hud-logo-wrap">
-        <img src="logo-tcc.png" alt="TCC" class="hud-logo"
-             onerror="this.style.display='none';" />
+      <div class="hud-tcc">
+        <img src="logo-tcc.png" alt="TCC" class="hud-logo" onerror="this.style.display='none';" />
       </div>
       <div class="hud-center">
         <span class="hud-label">GOLES</span>
@@ -87,23 +80,17 @@
         <div class="hud-lives" id="hud-lives">❤️❤️❤️</div>
       </div>
     </div>
-
     <canvas id="gameCanvas"></canvas>
-
-    <div class="controls">
-      <button class="btn-ctrl btn-jump"   id="btn-jump">⬆<br><span>REMATAR</span></button>
-      <button class="btn-ctrl btn-volley" id="btn-volley">⬇<br><span>CHILENA</span></button>
-    </div>
   </div>
 
-  <!-- ══ GAME OVER ════════════════════════════════════════ -->
+  <!-- ══ GAME OVER ════════════════════════════════════ -->
   <div id="screen-gameover" class="screen">
     <h2 class="pixel-title-sm red">FIN DEL<br>PARTIDO</h2>
     <div class="result-box">
       <p class="result-label">GOLES ANOTADOS</p>
       <p class="result-score" id="go-score">0</p>
-      <p class="result-label" style="margin-top:10px;">PUNTUACIÓN</p>
-      <p class="result-pts" id="go-pts">0 pts</p>
+      <p class="result-label">PUNTUACIÓN</p>
+      <p class="result-pts"   id="go-pts">0 pts</p>
     </div>
     <a class="btn btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
       💬 ¡Únete al Grupo Oficial<br>de WhatsApp de TCC aquí!
@@ -114,15 +101,15 @@
     </div>
   </div>
 
-  <!-- ══ VICTORIA ═════════════════════════════════════════ -->
+  <!-- ══ VICTORIA ═════════════════════════════════════ -->
   <div id="screen-win" class="screen">
     <div class="fireworks-row">🎉🏆🎉</div>
     <h2 class="pixel-title-win">¡MÉXICO<br>CAMPEÓN!</h2>
     <div class="result-box">
       <p class="result-label">GOLES ANOTADOS</p>
       <p class="result-score" id="win-score">0</p>
-      <p class="result-label" style="margin-top:10px;">PUNTUACIÓN FINAL</p>
-      <p class="result-pts" id="win-pts">0 pts</p>
+      <p class="result-label">PUNTUACIÓN FINAL</p>
+      <p class="result-pts"   id="win-pts">0 pts</p>
     </div>
     <a class="btn btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
       💬 ¡Únete al Grupo Oficial<br>de WhatsApp de TCC aquí!

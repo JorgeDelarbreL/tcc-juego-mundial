@@ -1,32 +1,30 @@
-/* ══ RESET ════════════════════════════════════════════════ */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
 :root {
-  --mx-green : #006847;
-  --mx-red   : #CE1126;
-  --mx-white : #FFFFFF;
-  --gold     : #C9A84C;
-  --gold-lt  : #FFD700;
-  --dark     : #080c08;
+  --green : #006847;
+  --red   : #CE1126;
+  --gold  : #C9A84C;
+  --goldt : #FFD700;
+  --dark  : #080c08;
 }
 
 html, body {
   width: 100%; height: 100%;
   overflow: hidden;
   background: var(--dark);
-  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-family: 'Press Start 2P', monospace;
   -webkit-font-smoothing: none;
 }
 
-/* ══ SCREENS ══════════════════════════════════════════════ */
+/* ── SCREENS ─────────────────────────────────────── */
 .screen {
   display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 14px;
   width: 100vw; height: 100vh;
   padding: 20px;
   position: absolute; inset: 0;
@@ -34,218 +32,153 @@ html, body {
   overflow-y: auto;
 }
 .screen.active { display: flex; }
-
-/* Stars */
 .screen::before {
   content: '';
-  position: absolute; inset: 0;
+  position: absolute; inset: 0; pointer-events: none;
   background-image:
-    radial-gradient(1px 1px at 12% 7%,  #fff, transparent),
-    radial-gradient(1px 1px at 52% 14%, #fff, transparent),
-    radial-gradient(1px 1px at 83% 4%,  #fff, transparent),
-    radial-gradient(1px 1px at 22% 42%, #fff, transparent),
-    radial-gradient(1px 1px at 73% 52%, #fff, transparent),
-    radial-gradient(1px 1px at 37% 83%, #fff, transparent),
-    radial-gradient(1px 1px at 91% 72%, #fff, transparent),
-    radial-gradient(1px 1px at 65% 28%, #fff, transparent);
-  pointer-events: none;
+    radial-gradient(1px 1px at 12%  7%, #fff, transparent),
+    radial-gradient(1px 1px at 55% 14%, #fff, transparent),
+    radial-gradient(1px 1px at 83%  4%, #fff, transparent),
+    radial-gradient(1px 1px at 28% 45%, #fff, transparent),
+    radial-gradient(1px 1px at 76% 58%, #fff, transparent),
+    radial-gradient(1px 1px at 40% 85%, #fff, transparent),
+    radial-gradient(1px 1px at 91% 72%, #fff, transparent);
 }
 .screen > * { position: relative; z-index: 1; }
 
-/* ══ LOGO CARD ════════════════════════════════════════════ */
+/* ── LOGO CARD ───────────────────────────────────── */
 .card-logo {
   background: #fff;
   border-radius: 8px;
-  padding: 14px 28px;
+  padding: 12px 24px;
   box-shadow: 0 6px 24px rgba(0,0,0,0.55);
   display: flex; align-items: center; justify-content: center;
-  min-width: 180px;
 }
-.img-tcc {
-  max-width: 200px; max-height: 72px;
-  object-fit: contain; display: block;
-}
-.fallback-tcc {
-  display: none;
-  font-size: 9px; color: var(--mx-green);
-  text-align: center; line-height: 2; letter-spacing: 1px;
-}
+.img-tcc         { max-width: 200px; max-height: 68px; object-fit: contain; display: block; }
+.fallback-tcc    { display: none; font-size: 9px; color: var(--green); text-align: center; line-height: 2; }
 
-/* ══ TITLES ═══════════════════════════════════════════════ */
+/* ── TITLES ──────────────────────────────────────── */
 .pixel-title {
-  font-size: clamp(18px, 5.5vw, 30px);
+  font-size: clamp(18px, 5.5vw, 28px);
   color: #fff; text-align: center;
-  text-shadow: 3px 3px 0 var(--mx-green), 6px 6px 0 rgba(0,0,0,0.3);
-  line-height: 1.7;
+  text-shadow: 3px 3px 0 var(--green); line-height: 1.7;
 }
 .pixel-title-sm {
   font-size: clamp(13px, 4vw, 18px);
   color: var(--gold); text-align: center;
-  text-shadow: 2px 2px 0 #000;
-  line-height: 1.6;
+  text-shadow: 2px 2px 0 #000; line-height: 1.6;
 }
 .pixel-title-win {
-  font-size: clamp(16px, 5vw, 26px);
-  color: var(--gold-lt); text-align: center;
-  text-shadow: 3px 3px 0 var(--mx-green);
-  line-height: 1.7;
-  animation: pulse 0.7s infinite alternate;
+  font-size: clamp(16px, 5vw, 24px);
+  color: var(--goldt); text-align: center;
+  text-shadow: 3px 3px 0 var(--green); line-height: 1.7;
+  animation: pulse .7s infinite alternate;
 }
 .pixel-sub {
-  font-size: clamp(7px, 2.2vw, 11px);
-  color: var(--gold); letter-spacing: 3px;
+  font-size: clamp(7px, 2.2vw, 10px);
+  color: var(--gold); letter-spacing: 2px; text-align: center; line-height: 1.8;
 }
-.red { color: var(--mx-red); text-shadow: 2px 2px 0 #000 !important; }
+.red { color: var(--red) !important; text-shadow: 2px 2px 0 #000 !important; }
 
-/* ══ MASCOT PREVIEW ═══════════════════════════════════════ */
+/* ── MASCOT ──────────────────────────────────────── */
 .mascot-preview {
-  height: 130px;
-  display: flex; align-items: flex-end; justify-content: center;
+  height: 120px; display: flex; align-items: flex-end; justify-content: center;
 }
 .mascot-img {
-  max-height: 130px; max-width: 110px;
-  object-fit: contain;
-  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
+  max-height: 120px; max-width: 100px; object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
 }
 
-/* ══ BUTTONS ══════════════════════════════════════════════ */
+/* ── BUTTONS ─────────────────────────────────────── */
 .btn-group { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
-
 .btn {
   font-family: 'Press Start 2P', monospace;
   font-size: clamp(8px, 2.5vw, 11px);
-  padding: 14px 24px;
-  border: none; cursor: pointer;
+  padding: 14px 24px; border: none; cursor: pointer;
   width: 270px; max-width: 88vw;
-  text-align: center; text-decoration: none;
-  display: block; line-height: 1.6;
-  border-radius: 2px;
+  text-align: center; text-decoration: none; display: block;
+  line-height: 1.6; border-radius: 2px;
   user-select: none; -webkit-tap-highlight-color: transparent;
-  transition: transform 0.06s;
+  transition: transform .06s;
 }
 .btn:active { transform: translateY(3px); box-shadow: none !important; }
-
-.btn-green {
-  background: var(--mx-green); color: #fff;
-  box-shadow: 0 5px 0 #004a2f, 0 7px 0 rgba(0,0,0,0.3);
-}
+.btn-green  { background: var(--green); color: #fff; box-shadow: 0 5px 0 #004a2f; }
 .btn-green:hover { background: #007a54; }
-
-.btn-gray {
-  background: #444; color: #bbb;
-  box-shadow: 0 5px 0 #222, 0 7px 0 rgba(0,0,0,0.3);
-}
+.btn-gray   { background: #444; color: #bbb; box-shadow: 0 5px 0 #222; }
 .btn-gray:hover { background: #555; }
-
 .btn-whatsapp {
   background: #25D366; color: #fff;
-  box-shadow: 0 5px 0 #128C7E, 0 7px 0 rgba(0,0,0,0.3);
+  box-shadow: 0 5px 0 #128C7E;
   font-size: clamp(7px, 1.8vw, 9px);
   width: 290px; max-width: 92vw;
-  padding: 16px 18px; text-align: center;
+  padding: 16px 18px; line-height: 2;
+  border-radius: 2px; text-align: center;
   text-decoration: none; display: block;
   font-family: 'Press Start 2P', monospace;
-  line-height: 2; border-radius: 2px;
-  transition: transform 0.06s;
+  transition: transform .06s;
 }
 .btn-whatsapp:hover  { background: #20c25a; }
 .btn-whatsapp:active { transform: translateY(3px); box-shadow: none !important; }
 
-/* ══ INSTRUCTIONS ═════════════════════════════════════════ */
+/* ── INSTRUCTIONS ────────────────────────────────── */
 .instructions-card {
-  background: rgba(0,0,0,0.5);
-  border: 2px solid var(--mx-green);
-  border-radius: 6px;
-  padding: 18px; width: 90vw; max-width: 360px;
-  display: flex; flex-direction: column; gap: 14px;
+  background: rgba(0,0,0,0.5); border: 2px solid var(--green);
+  border-radius: 6px; padding: 16px;
+  width: 90vw; max-width: 360px;
+  display: flex; flex-direction: column; gap: 12px;
 }
-.instr-row { display: flex; align-items: flex-start; gap: 14px; }
-.instr-icon { font-size: 20px; flex-shrink: 0; width: 44px; text-align: center; line-height: 1.4; }
-.instr-icon.high { color: var(--gold-lt); }
-.instr-icon.low  { color: #FF4444; }
-.instr-action { font-size: 7px; color: var(--gold-lt); line-height: 1.8; margin-bottom: 4px; }
+.instr-row   { display: flex; align-items: flex-start; gap: 12px; }
+.instr-icon  { font-size: 20px; flex-shrink: 0; width: 40px; text-align: center; line-height: 1.3; }
+.instr-action { font-size: 7px; color: var(--goldt); line-height: 1.8; margin-bottom: 3px; }
 .instr-desc   { font-size: 6px; color: #aaa; line-height: 1.8; font-family: 'Courier New', monospace; }
 
-/* ══ GAME SCREEN ══════════════════════════════════════════ */
+/* ── GAME SCREEN ─────────────────────────────────── */
 #screen-game {
   padding: 0; gap: 0;
   justify-content: flex-start;
   background: #000; overflow: hidden;
 }
 
-/* HUD */
 .hud {
-  width: 100%;
+  width: 100%; height: 48px;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 6px 12px;
-  background: rgba(0,0,0,0.88);
-  border-bottom: 2px solid var(--mx-green);
+  padding: 5px 10px;
+  background: rgba(0,0,0,0.92);
+  border-bottom: 2px solid var(--green);
   flex-shrink: 0; gap: 8px; z-index: 10;
 }
-.hud-logo-wrap {
-  background: #fff; border-radius: 4px;
-  padding: 3px 8px; height: 38px;
-  display: flex; align-items: center;
+.hud-tcc {
+  background: #fff; border-radius: 3px;
+  padding: 2px 7px; height: 36px;
+  display: flex; align-items: center; flex-shrink: 0;
 }
-.hud-logo    { max-height: 30px; max-width: 90px; object-fit: contain; }
+.hud-logo    { max-height: 28px; max-width: 85px; object-fit: contain; }
 .hud-center  { display: flex; flex-direction: column; align-items: center; }
 .hud-label   { font-size: 6px; color: #777; letter-spacing: 1px; }
-.hud-value   { font-size: 20px; color: var(--gold-lt); text-shadow: 1px 1px 0 #000; }
+.hud-value   { font-size: 20px; color: var(--goldt); text-shadow: 1px 1px 0 #000; }
 .hud-right   { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .hud-timer   { font-size: 14px; color: #fff; }
 .hud-lives   { font-size: 13px; }
 
-/* Canvas */
 #gameCanvas {
   display: block; width: 100%; flex: 1; touch-action: none;
 }
 
-/* Controls */
-.controls {
-  width: 100%;
-  display: flex; justify-content: space-around; align-items: center;
-  padding: 8px 16px;
-  background: rgba(0,0,0,0.75);
-  border-top: 2px solid var(--mx-green);
-  flex-shrink: 0; gap: 16px;
-}
-.btn-ctrl {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 22px; padding: 12px 16px;
-  border-radius: 4px; cursor: pointer;
-  flex: 1; max-width: 44%;
-  line-height: 1.3; user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.06s;
-}
-.btn-ctrl:active { transform: scale(0.94); }
-.btn-ctrl span   { font-size: 8px; display: block; margin-top: 3px; letter-spacing: 1px; }
-
-.btn-jump   { background: rgba(0,104,71,0.85); color: var(--gold-lt); border: 3px solid var(--mx-green); }
-.btn-jump:active   { background: var(--mx-green); }
-.btn-volley { background: rgba(206,17,38,0.85); color: #fff;          border: 3px solid var(--mx-red); }
-.btn-volley:active { background: var(--mx-red); }
-
-/* ══ RESULT SCREENS ═══════════════════════════════════════ */
+/* ── RESULTS ─────────────────────────────────────── */
 .result-box {
-  background: rgba(0,0,0,0.55);
-  border: 2px solid var(--gold);
-  border-radius: 6px;
-  padding: 18px 28px; text-align: center;
+  background: rgba(0,0,0,0.55); border: 2px solid var(--gold);
+  border-radius: 6px; padding: 18px 28px; text-align: center;
   width: 90vw; max-width: 320px;
 }
 .result-label { font-size: 7px; color: #888; letter-spacing: 1px; margin-bottom: 4px; }
 .result-score {
-  font-size: clamp(44px, 14vw, 60px);
-  color: var(--gold-lt);
-  text-shadow: 3px 3px 0 var(--mx-red);
-  line-height: 1.2;
+  font-size: clamp(44px, 14vw, 58px);
+  color: var(--goldt); text-shadow: 3px 3px 0 var(--red); line-height: 1.2;
 }
-.result-pts { font-size: 16px; color: #fff; margin-top: 6px; }
-.fireworks-row { font-size: 38px; animation: pulse 0.5s infinite alternate; }
+.result-pts { font-size: 15px; color: #fff; margin-top: 6px; }
+.fireworks-row { font-size: 36px; animation: pulse .5s infinite alternate; }
 
-/* ══ ANIMATIONS ═══════════════════════════════════════════ */
 @keyframes pulse {
   from { transform: scale(1); }
-  to   { transform: scale(1.12); }
+  to   { transform: scale(1.1); }
 }
