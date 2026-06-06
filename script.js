@@ -114,9 +114,22 @@ function initAttack() {
 
 function initDefend() {
   goalkeeper = { x: canvas.width / 2 - jW() / 2, y: fb() - jH() - 6 };
-  striker    = { x: canvas.width / 2 - sW() / 2, y: ft() + 6 };
-  shotDir    = null;
-  shotLocked = false;
+
+  // Commit threshold: earlier rounds give more reaction time, later rounds feint at last moment
+  const commitPct = Math.max(0.50, 0.72 - (roundNum - 1) * 0.05);
+
+  striker = {
+    x          : canvas.width / 2 - sW() / 2,
+    y          : ft() + 6,
+    oscAmp     : canvas.width * 0.30,                  // oscillation width (creates doubt)
+    oscSpeed   : 0.038 + roundNum * 0.004,             // faster oscillation each round
+    oscPhase   : Math.random() * Math.PI * 2,
+    committed  : false,
+    commitY    : ft() + fh() * commitPct,              // Y where feint fires
+    commitDir  : Math.random() < 0.5 ? -1 : 1,        // final dash direction
+    commitSpeed: 5.5 + roundNum * 1.1,                // harder dash at higher rounds
+  };
+  shotDir = null; shotLocked = false;
 }
 
 // ══ GAME LOOP ════════════════════════════════════════════════════════════════
@@ -186,26 +199,33 @@ function updateAttack() {
 }
 
 function updateDefend() {
-  const speed = 2.2 + roundNum * 0.09;
-  striker.y += speed;
+  striker.y += 2.2 + roundNum * 0.09;
+
+  if (!striker.committed) {
+    // Oscillate left-right while descending → makes player doubt
+    striker.x = canvas.width / 2 - sW() / 2
+               + Math.sin(frameCount * striker.oscSpeed + striker.oscPhase) * striker.oscAmp;
+    striker.x = clamp(striker.x, 8, canvas.width - sW() - 8);
+
+    // Fire feint when reaching commit threshold
+    if (striker.y >= striker.commitY) {
+      striker.committed = true;
+    }
+  } else {
+    // Committed: dash hard to one side — tests reflexes
+    striker.x += striker.commitDir * striker.commitSpeed;
+    striker.x  = clamp(striker.x, 8, canvas.width - sW() - 8);
+  }
+
+  // Goalkeeper follows touch
   goalkeeper.x += (targetX - jW() / 2 - goalkeeper.x) * 0.16;
   goalkeeper.x  = clamp(goalkeeper.x, 8, canvas.width - jW() - 8);
 
-  // Reveal shot direction at 62% of field
-  if (!shotLocked && striker.y > ft() + fh() * 0.62) {
-    shotLocked = true;
-    const r = Math.random();
-    shotDir = r < 0.34 ? 'left' : r < 0.67 ? 'center' : 'right';
-  }
-
-  // Impact
+  // Impact: saved if goalkeeper center overlaps striker center
   if (striker.y + sH() > fb() - 10) {
-    const gcx = goalkeeper.x + jW() / 2;
-    const fw  = canvas.width;
-    const saved =
-      (shotDir === 'left'   && gcx < fw * 0.38) ||
-      (shotDir === 'center' && gcx > fw * 0.30 && gcx < fw * 0.70) ||
-      (shotDir === 'right'  && gcx > fw * 0.62);
+    const sCX = striker.x + sW() / 2;
+    const gCX = goalkeeper.x + jW() / 2;
+    const saved = Math.abs(sCX - gCX) < jW() * 0.9;
 
     if (saved) {
       setPhase(P.SAVED);
@@ -271,12 +291,22 @@ function drawField() {
   ctx.strokeRect(pbX, fieldTop, pbW, pbH);
   ctx.strokeRect(pbX, fieldBot - pbH, pbW, pbH);
 
-  // Goals
-  const gW = fw * 0.36, gH = 16, gX = cx - gW / 2;
-  ctx.fillStyle = 'rgba(0,255,80,0.2)';  ctx.fillRect(gX, fieldTop - gH, gW, gH);
-  ctx.strokeStyle = '#00dd55'; ctx.lineWidth = 2.5; ctx.strokeRect(gX, fieldTop - gH, gW, gH);
-  ctx.fillStyle = 'rgba(255,0,0,0.18)';  ctx.fillRect(gX, fieldBot, gW, gH);
-  ctx.strokeStyle = '#dd2200'; ctx.lineWidth = 2.5; ctx.strokeRect(gX, fieldBot, gW, gH);
+  // Goals — bottom goal is bigger during defend phase (more visible target)
+  const isDefend = (phase === P.DEFEND || phase === P.SAVED || phase === P.CONCEDED);
+  const topGW  = fw * 0.36,  topGX  = cx - topGW / 2;
+  const botGW  = isDefend ? fw * 0.74 : fw * 0.36;
+  const botGX  = cx - botGW / 2;
+  const gH = 20;
+
+  ctx.fillStyle = 'rgba(0,255,80,0.2)';
+  ctx.fillRect(topGX, fieldTop - gH, topGW, gH);
+  ctx.strokeStyle = '#00dd55'; ctx.lineWidth = 2.5;
+  ctx.strokeRect(topGX, fieldTop - gH, topGW, gH);
+
+  ctx.fillStyle = isDefend ? 'rgba(255,0,0,0.28)' : 'rgba(255,0,0,0.18)';
+  ctx.fillRect(botGX, fieldBot, botGW, gH);
+  ctx.strokeStyle = '#dd2200'; ctx.lineWidth = isDefend ? 3 : 2.5;
+  ctx.strokeRect(botGX, fieldBot, botGW, gH);
 
   ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.5)';
   ctx.fillText('🇿🇦 PORTERÍA RIVAL', cx, fieldTop - gH - 3);
@@ -316,23 +346,15 @@ function drawAttackScene() {
 function drawDefendScene() {
   drawSAPlayer(striker.x, striker.y);
   drawBall(striker.x + sW() * 0.5, striker.y + sH() + bR() * 0.5);
-  if (shotLocked && shotDir) drawShotArrow();
-  drawJaguar(goalkeeper.x, goalkeeper.y);
-}
-
-function drawShotArrow() {
-  const fw = canvas.width;
-  const ax = shotDir === 'left'  ? fw * 0.18
-           : shotDir === 'right' ? fw * 0.82 : fw * 0.5;
-  const ay = ft() + fh() * 0.80;
-  if (Math.floor(phaseTimer / 5) % 2 === 0) {
+  // Visual cue: flash striker red when committing (feint fires)
+  if (striker.committed && Math.floor(phaseTimer / 4) % 2 === 0) {
     ctx.save();
-    ctx.font = '28px sans-serif'; ctx.fillStyle = '#FF2222'; ctx.textAlign = 'center';
-    ctx.fillText('▼', ax, ay);
-    ctx.font = "bold 8px 'Press Start 2P', monospace"; ctx.fillStyle = '#FF8888';
-    ctx.fillText(shotDir === 'left' ? '← IZQUIERDA' : shotDir === 'right' ? 'DERECHA →' : 'CENTRO', ax, ay + 20);
-    ctx.restore(); ctx.textAlign = 'left';
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = '#FF0000';
+    ctx.fillRect(striker.x, striker.y, sW(), sH());
+    ctx.restore();
   }
+  drawJaguar(goalkeeper.x, goalkeeper.y);
 }
 
 function drawJaguar(x, y) {

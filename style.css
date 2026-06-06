@@ -152,7 +152,7 @@ html, body {
   flex-shrink: 0; gap: 8px; z-index: 10;
 }
 .hud-tcc {
-  background: #fff; border-radius: 3px;
+  background: #000; border-radius: 3px;
   padding: 2px 7px; height: 36px;
   display: flex; align-items: center; flex-shrink: 0;
 }
