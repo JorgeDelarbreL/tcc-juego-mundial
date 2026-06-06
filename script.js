@@ -152,7 +152,7 @@ function initDefend() {
     committed  : false,
     commitY    : ft() + fh() * commitPct,              // Y where feint fires
     commitDir  : Math.random() < 0.5 ? -1 : 1,        // final dash direction
-    commitSpeed: 5.5 + roundNum * 1.1,                // harder dash at higher rounds
+    commitSpeed: 9.0 + roundNum * 1.0,                // harder dash at higher rounds
   };
   shotDir = null; shotLocked = false;
 }
@@ -243,14 +243,14 @@ function updateDefend() {
   }
 
   // Goalkeeper follows touch
-  goalkeeper.x += (targetX - jW() / 2 - goalkeeper.x) * 0.16;
+  goalkeeper.x += (targetX - jW() / 2 - goalkeeper.x) * 0.11;
   goalkeeper.x  = clamp(goalkeeper.x, 8, canvas.width - jW() - 8);
 
   // Impact: saved if goalkeeper center overlaps striker center
   if (striker.y + sH() > fb() - 10) {
     const sCX = striker.x + sW() / 2;
     const gCX = goalkeeper.x + jW() / 2;
-    const saved = Math.abs(sCX - gCX) < jW() * 0.55; // ventana de atajada más exigente
+    const saved = Math.abs(sCX - gCX) < jW() * 0.38; // ventana estrecha = difícil atajar
 
     if (saved) {
       setPhase(P.SAVED);
@@ -272,7 +272,7 @@ function draw() {
     case P.TACKLED:   drawAttackScene(); drawBigMsg('¡INTERCEPTADO!', '#FF4444'); break;
     case P.SCORED:    drawAttackScene(); drawBigMsg('¡GOOOL! 🇲🇽', '#FFD700'); break;
     case P.SAVED:     drawDefendScene(); drawBigMsg('¡ATAJADO! 🧤', '#00FF88'); break;
-    case P.CONCEDED:  drawDefendScene(); drawBigMsg('¡GOL SUDÁFRICA! 🇿🇦', '#FF4444'); break;
+    case P.CONCEDED:  drawDefendScene(); drawBigMsg('¡GOL! 🇿🇦', '#FF4444'); break;
   }
 }
 
@@ -476,20 +476,19 @@ function drawCountdown() {
 function drawBigMsg(text, color) {
   const a = Math.min(1, phaseTimer / 8) * (phaseTimer < 70 ? 1 : Math.max(0, 1 - (phaseTimer - 70) / 40));
   if (a <= 0) return;
-  const cx = canvas.width / 2;
-  const cy = canvas.height / 2;
+  const cx    = canvas.width / 2;
+  const cy    = canvas.height / 2;
+  const maxW  = canvas.width - 24; // margen lateral seguro
   ctx.save();
   ctx.globalAlpha = a;
-  // Franja oscura centrada en pantalla
-  ctx.fillStyle = 'rgba(0,0,0,0.52)';
-  ctx.fillRect(0, cy - 36, canvas.width, 68);
-  // Texto siempre al centro exacto
-  const fontSize = clamp(Math.round(canvas.width / 16), 13, 22);
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.fillRect(0, cy - 38, canvas.width, 72);
+  const fontSize = clamp(Math.round(canvas.width / 18), 12, 20);
   ctx.font = `bold ${fontSize}px 'Press Start 2P', monospace`;
   ctx.fillStyle = color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, cx, cy);
+  ctx.fillText(text, cx, cy, maxW); // maxW recorta si aún excede
   ctx.textBaseline = 'alphabetic';
   ctx.restore();
   ctx.textAlign = 'left';
