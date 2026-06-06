@@ -8,6 +8,28 @@ const IMG = {
   wc      : loadImg('logo-worldcup.png'),
 };
 
+// Pre-process jaguar PNG: borra fondo blanco via getImageData (funciona en GitHub Pages, mismo origen)
+let jaguarSrc = null;
+IMG.jaguar.onload = function () {
+  try {
+    const oc    = document.createElement('canvas');
+    oc.width    = IMG.jaguar.naturalWidth;
+    oc.height   = IMG.jaguar.naturalHeight;
+    const oc2d  = oc.getContext('2d', { willReadFrequently: true });
+    oc2d.drawImage(IMG.jaguar, 0, 0);
+    const id    = oc2d.getImageData(0, 0, oc.width, oc.height);
+    const d     = id.data;
+    for (let i = 0; i < d.length; i += 4) {
+      // Píxeles casi blancos → transparente
+      if (d[i] > 220 && d[i + 1] > 220 && d[i + 2] > 220) d[i + 3] = 0;
+    }
+    oc2d.putImageData(id, 0, 0);
+    jaguarSrc = oc;
+  } catch (e) {
+    jaguarSrc = IMG.jaguar; // fallback si hay error CORS (local file://)
+  }
+};
+
 // ══ PHASES ════════════════════════════════════════════════════════════════════
 const P = {
   COUNTDOWN : 'countdown',
@@ -29,10 +51,13 @@ function fh() { return fb() - ft(); }            // field height
 
 function resizeCanvas() {
   const hud = document.querySelector('.hud');
+  const hudH = hud ? hud.offsetHeight : 48;
+  const vh   = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
   canvas.width  = window.innerWidth;
-  canvas.height = window.innerHeight - (hud ? hud.offsetHeight : 48);
+  canvas.height = vh - hudH - 4; // -4 evita scroll en iOS
 }
 window.addEventListener('resize', resizeCanvas);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', resizeCanvas);
 
 // ══ CHARACTER SIZES (scale with canvas) ═══════════════════════════════════════
 function jW() { return Math.round(canvas.width * 0.14); }
@@ -96,16 +121,16 @@ function initAttack() {
   roundNum++;
   jaguar = { x: canvas.width / 2 - jW() / 2, y: ft() + 10 };
 
-  // Scale difficulty: more defenders, faster
-  const count = clamp(2 + Math.floor((roundNum - 1) / 2), 2, 5);
+  // Ronda 1: 1 defensa lento. Sube gradualmente.
+  const count = clamp(1 + Math.floor((roundNum - 1) / 2), 1, 5);
   defenders = [];
   for (let i = 0; i < count; i++) {
     const frac = (i + 1) / (count + 1);
     defenders.push({
       baseX     : canvas.width * (0.2 + Math.random() * 0.6),
       y         : ft() + fh() * (0.18 + frac * 0.58),
-      amplitude : canvas.width * (0.24 + Math.random() * 0.1),
-      speed     : 0.022 + roundNum * 0.003 + Math.random() * 0.008,
+      amplitude : canvas.width * (0.20 + Math.random() * 0.1),
+      speed     : 0.016 + roundNum * 0.003 + Math.random() * 0.006,
       phase     : Math.random() * Math.PI * 2,
       x         : 0,
     });
@@ -116,7 +141,7 @@ function initDefend() {
   goalkeeper = { x: canvas.width / 2 - jW() / 2, y: fb() - jH() - 6 };
 
   // Commit threshold: earlier rounds give more reaction time, later rounds feint at last moment
-  const commitPct = Math.max(0.50, 0.72 - (roundNum - 1) * 0.05);
+  const commitPct = Math.max(0.48, 0.80 - (roundNum - 1) * 0.06);
 
   striker = {
     x          : canvas.width / 2 - sW() / 2,
@@ -176,7 +201,7 @@ function update() {
 }
 
 function updateAttack() {
-  const speed = 2.4 + roundNum * 0.1;
+  const speed = 1.6 + roundNum * 0.12;
   jaguar.y += speed;
   jaguar.x += (targetX - jW() / 2 - jaguar.x) * 0.16;
   jaguar.x  = clamp(jaguar.x, 8, canvas.width - jW() - 8);
@@ -199,7 +224,7 @@ function updateAttack() {
 }
 
 function updateDefend() {
-  striker.y += 2.2 + roundNum * 0.09;
+  striker.y += 1.6 + roundNum * 0.10;
 
   if (!striker.committed) {
     // Oscillate left-right while descending → makes player doubt
@@ -366,13 +391,9 @@ function drawJaguar(x, y) {
   ctx.ellipse(x + w / 2, y + h * 0.88, w * 0.5, h * 0.14, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  if (IMG.jaguar.complete && IMG.jaguar.naturalWidth > 0) {
-    ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 6;
-    ctx.shadowOffsetX = 2; ctx.shadowOffsetY = 3;
-    // Clip rounded rect to cut hard white corners from PNG
-    rrClip(x + 3, y + 2, w - 6, h - 4, 9);
-    ctx.clip();
-    ctx.drawImage(IMG.jaguar, x, y, w, h);
+  const jSrc = jaguarSrc || (IMG.jaguar.complete && IMG.jaguar.naturalWidth > 0 ? IMG.jaguar : null);
+  if (jSrc) {
+    ctx.drawImage(jSrc, x, y, w, h);
   } else {
     drawPlayerShape(x, y, w, h, '#006847', '#fff', '#CE1126', '10');
   }
