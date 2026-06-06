@@ -157,9 +157,12 @@ html, body {
   display: flex; align-items: center; flex-shrink: 0;
 }
 .hud-logo    { max-height: 28px; max-width: 85px; object-fit: contain; }
-.hud-center  { display: flex; flex-direction: column; align-items: center; }
-.hud-label   { font-size: 6px; color: #777; letter-spacing: 1px; }
-.hud-value   { font-size: 20px; color: var(--goldt); text-shadow: 1px 1px 0 #000; }
+.hud-center   { display: flex; flex-direction: column; align-items: center; }
+.hud-label    { font-size: 6px; color: #999; letter-spacing: 1px; }
+.hud-marcador { display: flex; align-items: center; gap: 4px; }
+.hud-value    { font-size: 22px; color: var(--goldt); text-shadow: 1px 1px 0 #000; }
+.hud-sep      { font-size: 18px; color: #888; }
+.hud-rival    { color: #FF6B6B; }
 .hud-right   { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .hud-timer   { font-size: 14px; color: #fff; }
 .hud-lives   { font-size: 13px; }

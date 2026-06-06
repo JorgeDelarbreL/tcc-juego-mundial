@@ -218,7 +218,7 @@ function updateAttack() {
     }
   }
 
-  if (jaguar.y + jH() > fb() - 12) {
+  if (jaguar.y + jH() > fb() - 30) { // zona gol más generosa
     goalsScored++; updateHUD(); setPhase(P.SCORED);
   }
 }
@@ -250,7 +250,7 @@ function updateDefend() {
   if (striker.y + sH() > fb() - 10) {
     const sCX = striker.x + sW() / 2;
     const gCX = goalkeeper.x + jW() / 2;
-    const saved = Math.abs(sCX - gCX) < jW() * 0.9;
+    const saved = Math.abs(sCX - gCX) < jW() * 0.55; // ventana de atajada más exigente
 
     if (saved) {
       setPhase(P.SAVED);
@@ -476,15 +476,23 @@ function drawCountdown() {
 function drawBigMsg(text, color) {
   const a = Math.min(1, phaseTimer / 8) * (phaseTimer < 70 ? 1 : Math.max(0, 1 - (phaseTimer - 70) / 40));
   if (a <= 0) return;
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
   ctx.save();
   ctx.globalAlpha = a;
-  ctx.fillStyle = 'rgba(0,0,0,0.45)';
-  ctx.fillRect(0, canvas.height * 0.37, canvas.width, canvas.height * 0.2);
-  ctx.translate(canvas.width / 2, canvas.height * 0.48);
-  ctx.scale(1 + Math.sin(phaseTimer * 0.14) * 0.04, 1 + Math.sin(phaseTimer * 0.14) * 0.04);
-  ctx.font = `bold ${clamp(Math.round(canvas.width / 17), 12, 20)}px 'Press Start 2P', monospace`;
-  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.fillText(text, 0, 0);
-  ctx.restore(); ctx.textAlign = 'left';
+  // Franja oscura centrada en pantalla
+  ctx.fillStyle = 'rgba(0,0,0,0.52)';
+  ctx.fillRect(0, cy - 36, canvas.width, 68);
+  // Texto siempre al centro exacto
+  const fontSize = clamp(Math.round(canvas.width / 16), 13, 22);
+  ctx.font = `bold ${fontSize}px 'Press Start 2P', monospace`;
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, cx, cy);
+  ctx.textBaseline = 'alphabetic';
+  ctx.restore();
+  ctx.textAlign = 'left';
 }
 
 function drawPhaseTag(text, color) {
@@ -497,6 +505,7 @@ function drawPhaseTag(text, color) {
 // ══ HUD ══════════════════════════════════════════════════════════════════════
 function updateHUD() {
   document.getElementById('hud-score').textContent = goalsScored;
+  document.getElementById('hud-rival').textContent = 3 - lives; // goles recibidos
   document.getElementById('hud-lives').textContent = '❤️'.repeat(Math.max(0, lives));
   const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
   document.getElementById('hud-timer').textContent = `${m}:${s.toString().padStart(2, '0')}`;
