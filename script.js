@@ -514,7 +514,8 @@ function rrClip(x, y, w, h, r) {
 }
 
 // ══ INPUT ════════════════════════════════════════════════════════════════════
-canvas.addEventListener('touchstart', e => { e.preventDefault(); targetX = e.touches[0].clientX; }, { passive: false });
-canvas.addEventListener('touchmove',  e => { e.preventDefault(); targetX = e.touches[0].clientX; }, { passive: false });
+function canvasX(clientX) { return clientX - canvas.getBoundingClientRect().left; }
+canvas.addEventListener('touchstart', e => { e.preventDefault(); targetX = canvasX(e.touches[0].clientX); }, { passive: false });
+canvas.addEventListener('touchmove',  e => { e.preventDefault(); targetX = canvasX(e.touches[0].clientX); }, { passive: false });
 canvas.addEventListener('touchend',   e => { e.preventDefault(); }, { passive: false });
-canvas.addEventListener('mousemove',  e => { targetX = e.clientX; });
+canvas.addEventListener('mousemove',  e => { targetX = canvasX(e.clientX); });
