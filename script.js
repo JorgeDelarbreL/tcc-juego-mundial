@@ -3,20 +3,19 @@
 // ══ ASSETS ════════════════════════════════════════════════════════════════════
 function loadImg(src) { const i = new Image(); i.src = src; return i; }
 const IMG = {
-  jaguar  : loadImg('jaguar.png'),
+  coati  : loadImg('coati.png'),
   stadium : loadImg('fondo-estadio.jpg'),
-  wc      : loadImg('logo-worldcup.png'),
 };
 
-// Pre-process jaguar PNG: borra fondo blanco via getImageData (funciona en GitHub Pages, mismo origen)
-let jaguarSrc = null;
-IMG.jaguar.onload = function () {
+// Pre-process coati PNG: borra fondo blanco via getImageData (funciona en GitHub Pages, mismo origen)
+let coatiSrc = null;
+IMG.coati.onload = function () {
   try {
     const oc    = document.createElement('canvas');
-    oc.width    = IMG.jaguar.naturalWidth;
-    oc.height   = IMG.jaguar.naturalHeight;
+    oc.width    = IMG.coati.naturalWidth;
+    oc.height   = IMG.coati.naturalHeight;
     const oc2d  = oc.getContext('2d', { willReadFrequently: true });
-    oc2d.drawImage(IMG.jaguar, 0, 0);
+    oc2d.drawImage(IMG.coati, 0, 0);
     const id    = oc2d.getImageData(0, 0, oc.width, oc.height);
     const d     = id.data;
     for (let i = 0; i < d.length; i += 4) {
@@ -24,9 +23,9 @@ IMG.jaguar.onload = function () {
       if (d[i] > 220 && d[i + 1] > 220 && d[i + 2] > 220) d[i + 3] = 0;
     }
     oc2d.putImageData(id, 0, 0);
-    jaguarSrc = oc;
+    coatiSrc = oc;
   } catch (e) {
-    jaguarSrc = IMG.jaguar; // fallback si hay error CORS (local file://)
+    coatiSrc = IMG.coati; // fallback si hay error CORS (local file://)
   }
 };
 
@@ -73,7 +72,7 @@ let roundNum, running, animId;
 let targetX;
 
 // Entities
-let jaguar, defenders, goalkeeper, striker, shotDir, shotLocked;
+let coati, defenders, goalkeeper, striker, shotDir, shotLocked;
 
 // Keyboard
 const keys = {};
@@ -119,7 +118,7 @@ function setPhase(p) {
 
 function initAttack() {
   roundNum++;
-  jaguar = { x: canvas.width / 2 - jW() / 2, y: ft() + 10 };
+  coati = { x: canvas.width / 2 - jW() / 2, y: ft() + 10 };
 
   // Ronda 1: 1 defensa lento. Sube gradualmente.
   const count = clamp(1 + Math.floor((roundNum - 1) / 2), 1, 5);
@@ -202,9 +201,9 @@ function update() {
 
 function updateAttack() {
   const speed = 1.6 + roundNum * 0.12;
-  jaguar.y += speed;
-  jaguar.x += (targetX - jW() / 2 - jaguar.x) * 0.16;
-  jaguar.x  = clamp(jaguar.x, 8, canvas.width - jW() - 8);
+  coati.y += speed;
+  coati.x += (targetX - jW() / 2 - coati.x) * 0.16;
+  coati.x  = clamp(coati.x, 8, canvas.width - jW() - 8);
 
   defenders.forEach(d => {
     d.x = d.baseX + Math.sin(frameCount * d.speed + d.phase) * d.amplitude;
@@ -212,13 +211,13 @@ function updateAttack() {
   });
 
   for (const d of defenders) {
-    if (overlap({ x: jaguar.x, y: jaguar.y, w: jW(), h: jH() },
+    if (overlap({ x: coati.x, y: coati.y, w: jW(), h: jH() },
                 { x: d.x,     y: d.y,      w: sW(), h: sH() }, 10)) {
       setPhase(P.TACKLED); return;
     }
   }
 
-  if (jaguar.y + jH() > fb() - 30) { // zona gol más generosa
+  if (coati.y + jH() > fb() - 30) { // zona gol más generosa
     goalsScored++; updateHUD(); setPhase(P.SCORED);
   }
 }
@@ -338,34 +337,13 @@ function drawField() {
   ctx.fillText('🇲🇽 TU ARCO',        cx, fieldBot + gH + 12);
   ctx.textAlign = 'left';
 
-  drawFIFABillboard();
-}
-
-function drawFIFABillboard() {
-  const bS = Math.min(canvas.width * 0.24, 88);
-  const bX = canvas.width - bS - 8, bY = 6;
-  const bH = (IMG.wc.complete && IMG.wc.naturalWidth > 0)
-    ? bS * IMG.wc.naturalHeight / IMG.wc.naturalWidth : bS;
-
-  ctx.fillStyle  = 'rgba(0,0,0,0.78)';
-  ctx.fillRect(bX - 4, bY - 4, bS + 8, bH + 8);
-  ctx.strokeStyle = '#C9A84C'; ctx.lineWidth = 1.5;
-  ctx.strokeRect(bX - 4, bY - 4, bS + 8, bH + 8);
-
-  if (IMG.wc.complete && IMG.wc.naturalWidth > 0) {
-    ctx.drawImage(IMG.wc, bX, bY, bS, bH);
-  } else {
-    ctx.fillStyle = '#fff'; ctx.fillRect(bX, bY, bS, bH);
-    ctx.fillStyle = '#000'; ctx.font = '8px monospace'; ctx.textAlign = 'center';
-    ctx.fillText('FIFA 2026', bX + bS / 2, bY + bH / 2); ctx.textAlign = 'left';
-  }
 }
 
 // ── Characters ──────────────────────────────────────────────────────────────
 function drawAttackScene() {
   defenders.forEach(d => drawSAPlayer(d.x, d.y));
-  drawBall(jaguar.x + jW() * 0.5, jaguar.y + jH() + bR() * 0.5);
-  drawJaguar(jaguar.x, jaguar.y);
+  drawBall(coati.x + jW() * 0.5, coati.y + jH() + bR() * 0.5);
+  drawCoati(coati.x, coati.y);
 }
 
 function drawDefendScene() {
@@ -379,10 +357,10 @@ function drawDefendScene() {
     ctx.fillRect(striker.x, striker.y, sW(), sH());
     ctx.restore();
   }
-  drawJaguar(goalkeeper.x, goalkeeper.y);
+  drawCoati(goalkeeper.x, goalkeeper.y);
 }
 
-function drawJaguar(x, y) {
+function drawCoati(x, y) {
   const w = jW(), h = jH();
   ctx.save();
   // Green ellipse matte to blend white PNG edges with the field
@@ -391,7 +369,7 @@ function drawJaguar(x, y) {
   ctx.ellipse(x + w / 2, y + h * 0.88, w * 0.5, h * 0.14, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const jSrc = jaguarSrc || (IMG.jaguar.complete && IMG.jaguar.naturalWidth > 0 ? IMG.jaguar : null);
+  const jSrc = coatiSrc || (IMG.coati.complete && IMG.coati.naturalWidth > 0 ? IMG.coati : null);
   if (jSrc) {
     ctx.drawImage(jSrc, x, y, w, h);
   } else {
