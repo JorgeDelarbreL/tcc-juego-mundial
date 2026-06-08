@@ -5,7 +5,6 @@ function loadImg(src) { const i = new Image(); i.src = src; return i; }
 const IMG = {
   jaguar  : loadImg('jaguar.png'),
   stadium : loadImg('fondo-estadio.jpg'),
-  wc      : loadImg('logo-worldcup.png'),
 };
 
 // Pre-process jaguar PNG: borra fondo blanco via getImageData (funciona en GitHub Pages, mismo origen)
@@ -338,27 +337,6 @@ function drawField() {
   ctx.fillText('🇲🇽 TU ARCO',        cx, fieldBot + gH + 12);
   ctx.textAlign = 'left';
 
-  drawFIFABillboard();
-}
-
-function drawFIFABillboard() {
-  const bS = Math.min(canvas.width * 0.24, 88);
-  const bX = canvas.width - bS - 8, bY = 6;
-  const bH = (IMG.wc.complete && IMG.wc.naturalWidth > 0)
-    ? bS * IMG.wc.naturalHeight / IMG.wc.naturalWidth : bS;
-
-  ctx.fillStyle  = 'rgba(0,0,0,0.78)';
-  ctx.fillRect(bX - 4, bY - 4, bS + 8, bH + 8);
-  ctx.strokeStyle = '#C9A84C'; ctx.lineWidth = 1.5;
-  ctx.strokeRect(bX - 4, bY - 4, bS + 8, bH + 8);
-
-  if (IMG.wc.complete && IMG.wc.naturalWidth > 0) {
-    ctx.drawImage(IMG.wc, bX, bY, bS, bH);
-  } else {
-    ctx.fillStyle = '#fff'; ctx.fillRect(bX, bY, bS, bH);
-    ctx.fillStyle = '#000'; ctx.font = '8px monospace'; ctx.textAlign = 'center';
-    ctx.fillText('FIFA 2026', bX + bS / 2, bY + bH / 2); ctx.textAlign = 'left';
-  }
 }
 
 // ── Characters ──────────────────────────────────────────────────────────────
