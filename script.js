@@ -49,11 +49,12 @@ function fb() { return canvas.height * 0.97; }   // field bottom Y
 function fh() { return fb() - ft(); }            // field height
 
 function resizeCanvas() {
+  const frame = document.querySelector('.game-frame');
   const hud = document.querySelector('.hud');
   const hudH = hud ? hud.offsetHeight : 48;
-  const vh   = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
-  canvas.width  = window.innerWidth;
-  canvas.height = vh - hudH - 4; // -4 evita scroll en iOS
+  const frameRect = frame ? frame.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+  canvas.width  = frameRect.width;
+  canvas.height = frameRect.height - hudH - 4; // -4 evita scroll en iOS
 }
 window.addEventListener('resize', resizeCanvas);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', resizeCanvas);
